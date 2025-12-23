@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Opening Form…</title>
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f6f8fb;
+    }
+
+    .card {
+      background: #fff;
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      max-width: 520px;
+      width: 90%;
+      text-align: center;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    .small {
+      font-size: 0.95rem;
+      color: #555;
+      margin-top: 8px;
+    }
+
+    button {
+      margin-top: 14px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      background: #1a73e8;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1558b0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h2>Preparing the form…</h2>
+    <p class="small">
+      Requesting your GPS location and opening the form.
+    </p>
+    <div id="status" class="small">
+      Requesting location…
+    </div>
+    <button id="continueBtn" style="display:none">
+      Open form without location
+    </button>
+  </div>
+
+  <script>
+    /* ================= CONFIG ================= */
+
+    // Full Google Form URL (no short forms.gle link)
+    const FORM_URL =
+      "https://docs.google.com/forms/d/e/1FAIpQLSek1bQ_7ffQZwtJe9whY-MPHsQZ-7DwQbhhdJd0yWV9gZGRyw/viewform";
+
+    // Entry ID of the location short-answer question
+    const ENTRY_LOCATION = "entry.743091876";
+
+    /* ======================================== */
+
+    const statusEl = document.getElementById("status");
+    const continueBtn = document.getElementById("continueBtn");
+
+    continueBtn.onclick = () => {
+      window.location.href = FORM_URL;
+    };
+
+    function buildUrlWithLocation(lat, lng) {
+      const url = new URL(FORM_URL);
+      url.searchParams.set(ENTRY_LOCATION, `${lat},${lng}`);
+      return url.toString();
+    }
+
+    function requestLocation() {
+      if (!navigator.geolocation) {
+        statusEl.textContent = "Geolocation not supported by this browser.";
+        continueBtn.style.display = "inline-block";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          const lat = position.coords.latitude.toFixed(6);
+          const lng = position.coords.longitude.toFixed(6);
+
+          statusEl.textContent =
+            `Location detected (${lat}, ${lng}). Opening form…`;
+
+          const finalUrl = buildUrlWithLocation(lat, lng);
+
+          setTimeout(() => {
+            window.location.replace(finalUrl);
+          }, 600);
+        },
+        error => {
+          console.warn(error);
+          statusEl.textContent =
+            "Location access denied or unavailable.";
+          continueBtn.style.display = "inline-block";
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 20000,
+          maximumAge: 0
+        }
+      );
+    }
+
+    // Start immediately
+    requestLocation();
+  </script>
+</body>
+</html>
